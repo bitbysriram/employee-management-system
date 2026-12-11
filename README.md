@@ -1,4 +1,7 @@
 # Employee Management System – Java Spring Boot REST API
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Java](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-Backend-brightgreen)
 
 A robust and scalable **Employee Management REST API** built using **Java 21, Spring Boot, Spring Data JPA, Hibernate, and MySQL**.
 
