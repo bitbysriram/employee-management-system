@@ -1,0 +1,319 @@
+{
+  "info": {
+    "name": "Employee Management System API",
+    "description": "Complete CRUD, Search, Pagination, Sorting, and Error Handling test suite for the Spring Boot Employee Management System REST API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "employeeId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create Employee (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('employeeId', json.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Vikram\",\n  \"lastName\": \"Desai\",\n  \"email\": \"vikram.desai@company.com\",\n  \"phoneNumber\": \"9876543219\",\n  \"department\": \"Engineering\",\n  \"designation\": \"Java Developer\",\n  \"salary\": 80000.00,\n  \"dateOfJoining\": \"2025-08-01\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"]
+        }
+      }
+    },
+    {
+      "name": "2. Create Duplicate Email (409 Conflict)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 409 Conflict', function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Vikram\",\n  \"lastName\": \"Desai\",\n  \"email\": \"vikram.desai@company.com\",\n  \"phoneNumber\": \"9876543219\",\n  \"department\": \"Engineering\",\n  \"designation\": \"Java Developer\",\n  \"salary\": 80000.00,\n  \"dateOfJoining\": \"2025-08-01\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"]
+        }
+      }
+    },
+    {
+      "name": "3. Create Invalid Employee (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Contains validationErrors', function () {",
+              "    pm.expect(pm.response.json().validationErrors).to.be.an('object');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"Desai\",\n  \"email\": \"invalid-email\",\n  \"phoneNumber\": \"123\",\n  \"department\": \"Engineering\",\n  \"designation\": \"Developer\",\n  \"salary\": -100,\n  \"dateOfJoining\": \"2099-01-01\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"]
+        }
+      }
+    },
+    {
+      "name": "4. Get All Employees (Paginated & Sorted)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response has content array', function () {",
+              "    pm.expect(pm.response.json().content).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/employees?page=0&size=10&sortBy=firstName&sortDir=asc",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "10" },
+            { "key": "sortBy", "value": "firstName" },
+            { "key": "sortDir", "value": "asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Get Employee By ID (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/{{employeeId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "{{employeeId}}"]
+        }
+      }
+    },
+    {
+      "name": "6. Get Non-Existent Employee (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/99999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "99999"]
+        }
+      }
+    },
+    {
+      "name": "7. Update Employee (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Designation updated', function () {",
+              "    pm.expect(pm.response.json().designation).to.eql('Senior Java Developer');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Vikram\",\n  \"lastName\": \"Desai\",\n  \"email\": \"vikram.desai@company.com\",\n  \"phoneNumber\": \"9876543219\",\n  \"department\": \"Engineering\",\n  \"designation\": \"Senior Java Developer\",\n  \"salary\": 95000.00,\n  \"dateOfJoining\": \"2025-08-01\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/{{employeeId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "{{employeeId}}"]
+        }
+      }
+    },
+    {
+      "name": "8. Search By Department (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/department/Engineering",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "department", "Engineering"]
+        }
+      }
+    },
+    {
+      "name": "9. Search By Name (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/search?name=Vikram",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "search"],
+          "query": [
+            { "key": "name", "value": "Vikram" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. Delete Employee (204 No Content)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 204 No Content', function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/{{employeeId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "{{employeeId}}"]
+        }
+      }
+    }
+  ]
+}
